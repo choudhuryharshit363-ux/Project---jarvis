@@ -1,70 +1,99 @@
 
-const chatWindow = document.getElementById('chatWindow');
-const form = document.getElementById('chatForm');
-const input = document.getElementById('messageInput');
-const micButton = document.getElementById('micButton');
-const voiceStatus = document.getElementById('voiceStatus');
+const API_URL = "https://jarvis-ai-backend-vwfk.onrender.com";
+
+const chatWindow = document.getElementById("chatWindow");
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const micButton = document.getElementById("micButton");
+const voiceStatus = document.getElementById("voiceStatus");
+
+let conversation = [];
+let isThinking = false;
 
 function addMessage(role, text) {
-  const row = document.createElement('div');
+  const row = document.createElement("div");
   row.className = `message ${role}`;
 
-  const avatar = document.createElement('div');
-  avatar.className = 'avatar';
-  avatar.textContent = role === 'assistant' ? 'J' : 'YOU';
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent = role === "assistant" ? "J" : "YOU";
 
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
 
-  const label = document.createElement('b');
-  label.textContent = role === 'assistant' ? 'JARVIS' : 'YOU';
+  const label = document.createElement("b");
+  label.textContent = role === "assistant" ? "JARVIS" : "YOU";
 
-  const body = document.createElement('p');
+  const body = document.createElement("p");
   body.textContent = text;
 
   bubble.append(label, body);
   row.append(avatar, bubble);
   chatWindow.append(row);
+
   chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
-function demoReply(message) {
-  const lower = message.toLowerCase();
+async function askJarvis(message) {
+  if (isThinking) return;
 
-  if (lower.includes('hello') || lower.includes('hi'))
-    return 'Hello! JARVIS is online.';
+  isThinking = true;
+  conversation.push({ role: "user", content: message });
 
-  if (lower.includes('time'))
-    return `The current time is ${new Date().toLocaleTimeString()}.`;
+  try {
+    const response = await fetch(`${API_URL}/chat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        messages: conversation.slice(-20)
+      })
+    });
 
-  if (lower.includes('date'))
-    return `Today is ${new Date().toLocaleDateString()}.`;
+    const data = await response.json();
 
-  if (lower.includes('who are you'))
-    return 'I am JARVIS, your personal AI assistant.';
+    if (!response.ok) {
+      throw new Error(data.detail || "AI service unavailable.");
+    }
 
-  return 'Instruction received. My full AI brain will be connected in our next upgrade.';
+    const reply = data.reply || "I couldn't generate a response.";
+
+    conversation.push({
+      role: "assistant",
+      content: reply
+    });
+
+    addMessage("assistant", reply);
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(reply);
+      speech.lang = "en-IN";
+      window.speechSynthesis.speak(speech);
+    }
+
+  } catch (error) {
+    addMessage(
+      "assistant",
+      "I'm having trouble connecting to my AI brain. " + error.message
+    );
+  } finally {
+    isThinking = false;
+  }
 }
 
-form.addEventListener('submit', (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const message = input.value.trim();
-  if (!message) return;
 
-  addMessage('user', message);
-  input.value = '';
+  if (!message || isThinking) return;
 
-  setTimeout(() => {
-    const reply = demoReply(message);
-    addMessage('assistant', reply);
+  addMessage("user", message);
+  input.value = "";
 
-    if ('speechSynthesis' in window) {
-      const speech = new SpeechSynthesisUtterance(reply);
-      speech.lang = 'en-IN';
-      window.speechSynthesis.speak(speech);
-    }
-  }, 350);
+  await askJarvis(message);
 });
 
 const SpeechRecognition =
@@ -72,34 +101,42 @@ const SpeechRecognition =
 
 if (SpeechRecognition) {
   const recognition = new SpeechRecognition();
-  recognition.lang = 'en-IN';
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
 
   recognition.onstart = () => {
-    micButton.classList.add('listening');
-    voiceStatus.textContent = 'LISTENING';
+    micButton.classList.add("listening");
+    voiceStatus.textContent = "LISTENING";
   };
 
   recognition.onend = () => {
-    micButton.classList.remove('listening');
-    voiceStatus.textContent = 'VOICE INPUT READY';
+    micButton.classList.remove("listening");
+    voiceStatus.textContent = "VOICE INPUT READY";
   };
 
   recognition.onresult = (event) => {
     input.value = event.results[0][0].transcript;
+    form.requestSubmit();
   };
 
-  micButton.addEventListener('click', () => recognition.start());
+  micButton.addEventListener("click", () => {
+    recognition.start();
+  });
+
 } else {
   micButton.disabled = true;
-  voiceStatus.textContent = 'VOICE INPUT NOT SUPPORTED';
+  voiceStatus.textContent = "VOICE INPUT NOT SUPPORTED";
 }
 
 function updateClock() {
-  document.getElementById('clock').textContent =
-    new Date().toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit'
+  const clock = document.getElementById("clock");
+
+  if (clock) {
+    clock.textContent = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
     });
+  }
 }
 
 updateClock();
