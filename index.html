@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="JARVIS personal AI assistant">
+  <title>JARVIS — Personal AI</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">J</div><div><strong>J.A.R.V.I.S.</strong><span>PERSONAL AI SYSTEM</span></div></div>
+      <div class="system-status"><i></i><span>LOCAL INTERFACE ONLINE</span></div>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">STARK-INSPIRED ASSISTANT INTERFACE</p>
+      <h1>Good day. <span>How can I help?</span></h1>
+      <p class="subheading">Your personal assistant is ready for its first instructions.</p>
+    </section>
+
+    <section class="core-panel" aria-label="JARVIS status">
+      <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+      <div class="core"><div class="core-inner">J</div></div>
+      <div class="core-label"><span class="pulse"></span> STANDBY MODE</div>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading"><span>CONVERSATION</span><span id="clock">--:--</span></div>
+      <div class="chat-window" id="chatWindow" aria-live="polite">
+        <div class="message assistant"><div class="avatar">J</div><div class="bubble"><b>JARVIS</b><p>Interface initialized. I can demonstrate chat and browser voice input. My full AI brain will be connected in the next development stage.</p></div></div>
+      </div>
+      <form id="chatForm" class="composer">
+        <button class="icon-button mic-button" id="micButton" type="button" aria-label="Start voice input" title="Voice input">🎙</button>
+        <input id="messageInput" type="text" placeholder="Give JARVIS an instruction..." autocomplete="off" aria-label="Message">
+        <button class="send-button" type="submit">SEND <span>↗</span></button>
+      </form>
+      <div class="composer-note"><span id="voiceStatus">VOICE INPUT READY WHEN SUPPORTED</span><span>JARVIS CORE · BUILD 0.1</span></div>
+    </section>
+    <footer>PROJECT JARVIS <span>•</span> PERSONAL ASSISTANT PROTOTYPE</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
